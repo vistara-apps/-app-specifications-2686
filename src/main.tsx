@@ -32,7 +32,7 @@ const xLayer = defineChain({
     },
   },
   blockExplorers: {
-    default: { name: 'Explorer', url: 'https://www.okx.com/explorer/xlayer' },
+    default: { name: 'X Layer Explorer', url: 'https://www.okx.com/explorer/xlayer' },
   },
 });
 

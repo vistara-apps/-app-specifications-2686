@@ -1,5 +1,5 @@
 {
-  "name": "farcaster-poker-xlayer",
+  "name": "farcaster-poker",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -16,7 +16,8 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "viem": "^2.0.0",
-    "wagmi": "^2.15.6"
+    "wagmi": "^2.15.6",
+    "x402-axios": "^0.4.1"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",

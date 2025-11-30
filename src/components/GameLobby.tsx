@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { Users, Coins, Clock, Play } from 'lucide-react';
+import { Plus, Users, Coins, Clock } from 'lucide-react';
+
+interface GameLobbyProps {
+  onJoinGame: (gameId: string) => void;
+}
 
 interface Game {
   id: string;
@@ -7,111 +11,159 @@ interface Game {
   buyIn: string;
   players: number;
   maxPlayers: number;
-  status: 'waiting' | 'in-progress';
-  pot: string;
+  blinds: string;
+  status: 'waiting' | 'starting' | 'in-progress';
 }
 
-interface GameLobbyProps {
-  onJoinGame: (gameId: string) => void;
-}
-
-export function GameLobby({ onJoinGame }: GameLobbyProps) {
+export default function GameLobby({ onJoinGame }: GameLobbyProps) {
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [games] = useState<Game[]>([
     {
       id: '1',
-      name: 'Beginner Table',
-      buyIn: '0.1 OKB',
+      name: 'Quick Play Table',
+      buyIn: '0.01 OKB',
       players: 3,
       maxPlayers: 6,
+      blinds: '0.001/0.002',
       status: 'waiting',
-      pot: '0.3 OKB',
     },
     {
       id: '2',
-      name: 'High Rollers',
-      buyIn: '1.0 OKB',
+      name: 'High Stakes',
+      buyIn: '0.1 OKB',
       players: 5,
-      maxPlayers: 8,
-      status: 'in-progress',
-      pot: '5.0 OKB',
+      maxPlayers: 9,
+      blinds: '0.01/0.02',
+      status: 'starting',
     },
     {
       id: '3',
-      name: 'Quick Play',
-      buyIn: '0.05 OKB',
+      name: 'Beginners Table',
+      buyIn: '0.005 OKB',
       players: 2,
-      maxPlayers: 4,
+      maxPlayers: 6,
+      blinds: '0.0005/0.001',
       status: 'waiting',
-      pot: '0.1 OKB',
     },
   ]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-semibold">Game Lobby</h2>
-          <p className="text-text-muted text-sm sm:text-base">Choose a table and start playing</p>
-        </div>
-        <button className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-primary to-accent rounded-lg font-medium hover:opacity-90 transition-opacity glow-primary">
-          Create New Table
+    <div>
+      {/* Create Game Button */}
+      <div className="mb-6">
+        <button
+          onClick={() => setShowCreateModal(true)}
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-accent text-white rounded-lg hover:shadow-lg transition-all glow-primary"
+        >
+          <Plus className="w-5 h-5" />
+          <span>Create New Game</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      {/* Games Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {games.map((game) => (
           <div
             key={game.id}
-            className="bg-surface border border-border rounded-lg p-4 sm:p-6 hover:border-primary/50 transition-colors"
+            className="bg-surface border border-border rounded-lg p-4 sm:p-6 hover:border-primary/50 transition-all"
           >
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="text-lg sm:text-xl font-semibold mb-1">{game.name}</h3>
-                <div className="flex items-center gap-2 text-text-muted text-sm">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      game.status === 'waiting' ? 'bg-success' : 'bg-accent'
-                    }`}
-                  />
-                  {game.status === 'waiting' ? 'Waiting for players' : 'In progress'}
+                <h3 className="text-lg font-semibold mb-1">{game.name}</h3>
+                <div className="flex items-center gap-2 text-sm text-text-muted">
+                  <Users className="w-4 h-4" />
+                  <span>{game.players}/{game.maxPlayers} Players</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 bg-bg px-3 py-1.5 rounded-md">
-                <Coins className="w-4 h-4 text-accent" />
-                <span className="font-medium">{game.buyIn}</span>
+              <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                game.status === 'waiting' ? 'bg-success/20 text-success' :
+                game.status === 'starting' ? 'bg-accent/20 text-accent' :
+                'bg-text-muted/20 text-text-muted'
+              }`}>
+                {game.status === 'waiting' ? 'Open' :
+                 game.status === 'starting' ? 'Starting' : 'In Progress'}
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div className="bg-bg rounded-md p-3">
-                <div className="flex items-center gap-2 text-text-muted text-sm mb-1">
-                  <Users className="w-4 h-4" />
-                  Players
-                </div>
-                <div className="text-lg font-semibold">
-                  {game.players}/{game.maxPlayers}
-                </div>
-              </div>
-              <div className="bg-bg rounded-md p-3">
-                <div className="flex items-center gap-2 text-text-muted text-sm mb-1">
+            <div className="space-y-2 mb-4">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-text-muted flex items-center gap-2">
                   <Coins className="w-4 h-4" />
-                  Pot
-                </div>
-                <div className="text-lg font-semibold">{game.pot}</div>
+                  Buy-in
+                </span>
+                <span className="font-medium">{game.buyIn}</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-text-muted flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  Blinds
+                </span>
+                <span className="font-medium">{game.blinds} OKB</span>
               </div>
             </div>
 
             <button
               onClick={() => onJoinGame(game.id)}
               disabled={game.status === 'in-progress'}
-              className="w-full px-4 py-3 bg-primary rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed font-medium"
             >
-              <Play className="w-4 h-4" />
-              {game.status === 'waiting' ? 'Join Game' : 'Spectate'}
+              {game.status === 'in-progress' ? 'In Progress' : 'Join Game'}
             </button>
           </div>
         ))}
       </div>
+
+      {/* Create Game Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-surface border border-border rounded-lg p-6 max-w-md w-full">
+            <h2 className="text-xl font-semibold mb-4">Create New Game</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-text-muted mb-2">Game Name</label>
+                <input
+                  type="text"
+                  placeholder="My Poker Table"
+                  className="w-full px-4 py-2 bg-bg border border-border rounded-lg focus:outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-text-muted mb-2">Buy-in (OKB)</label>
+                <input
+                  type="number"
+                  placeholder="0.01"
+                  step="0.001"
+                  className="w-full px-4 py-2 bg-bg border border-border rounded-lg focus:outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-text-muted mb-2">Max Players</label>
+                <select className="w-full px-4 py-2 bg-bg border border-border rounded-lg focus:outline-none focus:border-primary">
+                  <option value="6">6 Players</option>
+                  <option value="9">9 Players</option>
+                </select>
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  className="flex-1 py-2.5 bg-bg border border-border rounded-lg hover:bg-surface transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    setShowCreateModal(false);
+                    onJoinGame('new-game');
+                  }}
+                  className="flex-1 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all"
+                >
+                  Create Game
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

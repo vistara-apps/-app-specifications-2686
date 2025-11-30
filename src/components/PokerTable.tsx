@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Coins } from 'lucide-react';
-import { PlayerCard } from './PlayerCard';
-import { GameControls } from './GameControls';
-import { CommunityCards } from './CommunityCards';
+import { ArrowLeft, Share2, Trophy } from 'lucide-react';
+import PlayerSeat from './PlayerSeat';
+import ActionPanel from './ActionPanel';
+import FarcasterShare from './FarcasterShare';
+
+interface PokerTableProps {
+  gameId: string;
+  onLeave: () => void;
+}
 
 interface Player {
   id: string;
@@ -12,25 +17,22 @@ interface Player {
   cards: string[];
   status: 'active' | 'folded' | 'all-in';
   isDealer: boolean;
-  position: number;
 }
 
-interface PokerTableProps {
-  gameId: string;
-  onLeaveGame: () => void;
-}
-
-export function PokerTable({ gameId, onLeaveGame }: PokerTableProps) {
+export default function PokerTable({ gameId, onLeave }: PokerTableProps) {
+  const [pot, setPot] = useState(150);
+  const [communityCards, setCommunityCards] = useState<string[]>(['A♠', 'K♥', 'Q♦']);
+  const [currentTurn, setCurrentTurn] = useState(0);
+  const [showShare, setShowShare] = useState(false);
   const [players, setPlayers] = useState<Player[]>([
     {
       id: '1',
       address: '0x1234...5678',
       chips: 1000,
-      bet: 0,
+      bet: 50,
       cards: ['A♠', 'K♠'],
       status: 'active',
-      isDealer: true,
-      position: 0,
+      isDealer: false,
     },
     {
       id: '2',
@@ -39,8 +41,7 @@ export function PokerTable({ gameId, onLeaveGame }: PokerTableProps) {
       bet: 50,
       cards: [],
       status: 'active',
-      isDealer: false,
-      position: 1,
+      isDealer: true,
     },
     {
       id: '3',
@@ -50,78 +51,102 @@ export function PokerTable({ gameId, onLeaveGame }: PokerTableProps) {
       cards: [],
       status: 'active',
       isDealer: false,
-      position: 2,
     },
   ]);
 
-  const [communityCards, setCommunityCards] = useState<string[]>(['A♥', 'K♦', 'Q♣']);
-  const [pot, setPot] = useState(150);
-  const [currentBet, setCurrentBet] = useState(50);
-
   const handleAction = (action: 'fold' | 'call' | 'raise', amount?: number) => {
-    console.log(`Action: ${action}`, amount);
-    // Simulate game logic
+    console.log('Action:', action, amount);
+    // Simulate turn progression
+    setCurrentTurn((prev) => (prev + 1) % players.length);
+    
     if (action === 'raise' && amount) {
-      setCurrentBet(amount);
-      setPot(pot + amount);
+      setPot(prev => prev + amount);
     }
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="relative">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <button
-          onClick={onLeaveGame}
-          className="flex items-center gap-2 text-text-muted hover:text-text transition-colors"
+          onClick={onLeave}
+          className="flex items-center gap-2 px-4 py-2 bg-surface border border-border rounded-lg hover:bg-surface/80 transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
-          Leave Table
+          <span className="text-sm sm:text-base">Leave Table</span>
         </button>
-        <div className="flex items-center gap-3 bg-surface px-4 py-2 rounded-lg border border-border">
-          <Coins className="w-5 h-5 text-accent" />
-          <div>
+        <div className="flex items-center gap-3">
+          <div className="px-4 py-2 bg-surface border border-border rounded-lg">
             <div className="text-xs text-text-muted">Pot</div>
             <div className="text-lg font-semibold">{pot} OKB</div>
           </div>
+          <button
+            onClick={() => setShowShare(true)}
+            className="p-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all"
+          >
+            <Share2 className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
       {/* Poker Table */}
-      <div className="relative bg-gradient-to-br from-surface to-bg border-2 border-border rounded-2xl sm:rounded-3xl p-4 sm:p-8 min-h-[500px] sm:min-h-[600px]">
-        {/* Table Felt */}
-        <div className="absolute inset-4 sm:inset-8 bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl sm:rounded-3xl border-4 border-primary/20 glow-primary">
+      <div className="relative bg-gradient-to-br from-surface to-bg border-2 border-primary/30 rounded-3xl p-4 sm:p-8 mb-6 overflow-hidden">
+        {/* Glow Effect */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10 rounded-3xl glow-primary"></div>
+        
+        {/* Table Content */}
+        <div className="relative">
           {/* Community Cards */}
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-            <CommunityCards cards={communityCards} />
+          <div className="flex justify-center gap-2 sm:gap-3 mb-8 sm:mb-12">
+            {communityCards.map((card, i) => (
+              <div
+                key={i}
+                className="w-12 h-16 sm:w-16 sm:h-24 bg-white rounded-lg flex items-center justify-center text-xl sm:text-2xl font-bold shadow-lg card-glow animate-[fadeIn_0.3s_ease-in-out]"
+                style={{ animationDelay: `${i * 0.1}s` }}
+              >
+                {card}
+              </div>
+            ))}
+            {[...Array(5 - communityCards.length)].map((_, i) => (
+              <div
+                key={`empty-${i}`}
+                className="w-12 h-16 sm:w-16 sm:h-24 bg-surface/50 border-2 border-dashed border-border rounded-lg"
+              ></div>
+            ))}
           </div>
 
           {/* Pot Display */}
-          <div className="absolute top-8 sm:top-12 left-1/2 transform -translate-x-1/2 bg-bg/90 px-4 sm:px-6 py-2 sm:py-3 rounded-full border border-accent/50 glow-accent">
-            <div className="text-center">
-              <div className="text-xs text-text-muted">Pot</div>
-              <div className="text-lg sm:text-xl font-bold text-accent">{pot} OKB</div>
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+            <div className="bg-accent/20 border-2 border-accent rounded-full px-6 sm:px-8 py-3 sm:py-4 glow-accent">
+              <div className="text-center">
+                <div className="text-xs sm:text-sm text-text-muted">POT</div>
+                <div className="text-xl sm:text-2xl font-bold text-accent">{pot} OKB</div>
+              </div>
             </div>
           </div>
 
-          {/* Players */}
-          <div className="absolute inset-0">
+          {/* Player Seats - Circular Layout */}
+          <div className="relative h-[300px] sm:h-[400px]">
             {players.map((player, index) => {
-              const angle = (index * 360) / players.length;
-              const radius = 35; // percentage
-              const x = 50 + radius * Math.cos((angle * Math.PI) / 180);
-              const y = 50 + radius * Math.sin((angle * Math.PI) / 180);
-
+              const angle = (index * (360 / players.length)) - 90;
+              const radius = 120;
+              const x = Math.cos((angle * Math.PI) / 180) * radius;
+              const y = Math.sin((angle * Math.PI) / 180) * radius;
+              
               return (
                 <div
                   key={player.id}
-                  className="absolute transform -translate-x-1/2 -translate-y-1/2"
+                  className="absolute"
                   style={{
-                    left: `${x}%`,
-                    top: `${y}%`,
+                    left: '50%',
+                    top: '50%',
+                    transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
                   }}
                 >
-                  <PlayerCard player={player} isCurrentPlayer={index === 0} />
+                  <PlayerSeat
+                    player={player}
+                    isCurrentTurn={index === currentTurn}
+                  />
                 </div>
               );
             })}
@@ -129,12 +154,17 @@ export function PokerTable({ gameId, onLeaveGame }: PokerTableProps) {
         </div>
       </div>
 
-      {/* Game Controls */}
-      <GameControls
-        currentBet={currentBet}
-        playerChips={players[0].chips}
-        onAction={handleAction}
-      />
+      {/* Action Panel */}
+      <ActionPanel onAction={handleAction} currentBet={50} playerChips={1000} />
+
+      {/* Farcaster Share Modal */}
+      {showShare && (
+        <FarcasterShare
+          gameId={gameId}
+          pot={pot}
+          onClose={() => setShowShare(false)}
+        />
+      )}
     </div>
   );
 }
